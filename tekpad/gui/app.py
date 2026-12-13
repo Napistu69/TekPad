@@ -35,7 +35,15 @@ def main(argv: list[str] | None = None) -> int:
     install(config.config_dir())          # appearance.json lives next to TekPad's config.json
     install_wheel_router()
     files = [a for a in argv[1:] if not a.startswith("-")]
+    from tekpad.settings import Settings
+    from .. import instance
+    # Already running? Hand the file(s) to that window and leave quietly (unless the setting is off).
+    if Settings.load().single_window and instance.send_to_running(files):
+        return 0
     win = TekPadWindow(open_paths=files)
+    server = instance.InstanceServer(win, accepts=lambda: win.settings.single_window)
+    server.listen()
+    win.instance_server = server
     if win.settings.window_zoomed and win.settings.remember_window:
         win.showMaximized()
     else:

@@ -2,6 +2,25 @@
 
 All notable changes to TekPad (called TekTribe Text Viewer up to 0.2.0). Versions follow [semantic versioning](https://semver.org/).
 
+## [0.3.1] - 2026-12-13
+
+### Added
+- **One running window.** When TekPad is already open and you open a file from Explorer, *Open with*, or start
+  TekPad again with a file, the file now opens as a new tab in the window that is already open, and that window
+  comes to the front. If the file is already open, TekPad just switches to its tab. The second start closes quietly
+  by itself. The two copies talk through a named pipe on your own PC only; nothing goes over a network.
+- **Settings → Files → "Open files in the running window"** (on by default). Switch it off to get the old
+  behaviour, where every file opened from Explorer gets a window of its own.
+- **Windows installer** (`TekPad-0.3.1-win64-setup.exe`) next to the portable zip. It installs for your user only,
+  needs no admin rights, and a newer version installs over the old one without breaking shortcuts. Adding TekPad to
+  the *Open with* menu and a desktop shortcut are optional and unticked. Uninstalling removes what it installed.
+  Both downloads come with `SHA256SUMS.txt`.
+
+### Changed
+- The GitHub and update-check links now point at `Napistu69/TekPad` (the repository's new name).
+- The release build now includes Qt's local-connection library (Qt Network), used only for the named pipe between
+  two TekPad windows. It makes no network connections.
+
 ## [0.3.0] - 2026-12-11
 The app moves to the TekTribe glass look and is renamed **TekPad**. Every 0.2.0 feature is still here.
 

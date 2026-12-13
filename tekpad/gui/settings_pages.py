@@ -46,6 +46,10 @@ def sections(win) -> list[Section]:
         return section("Files", [
             SettingRow("Reopen last time's tabs", "When TekPad starts, the files you had open come back.",
                        toggle("restore_session")),
+            SettingRow("Open files in the running window",
+                       "When TekPad is already open, a file you open from Explorer or \"Open with\" goes into that "
+                       "window as a new tab. Off: every file opens in a window of its own, like before.",
+                       toggle("single_window")),
             SettingRow("Notice when a file changes", "If another program changes an open file, offer to reload it.",
                        toggle("watch_files")),
             SettingRow("Colour files up to", "Bigger files open in plain text so they stay quick.", lim),

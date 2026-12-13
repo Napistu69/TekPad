@@ -1,9 +1,9 @@
 name: Windows build and tests
 
-# Builds and tests only. Tag pushes never create, attach files to, or edit a GitHub
-# release (token stays read-only). The tested exe and handwritten notes are published
-# by hand after the exe has been checked on a real PC. A Windows artifact is kept on
-# the workflow run page only, never attached to the release.
+# Builds and tests TekPad on Windows: the app folder, a per-user installer, a portable zip and SHA256SUMS.txt.
+# The finished files are kept on the workflow run page. A tag push also makes a DRAFT GitHub release (never
+# published from here): it is published by hand after the files have been checked on a real PC.
+# The draft step only ever creates a new draft for its own tag; it never edits an existing release.
 on:
   push:
     branches: [main]
@@ -20,6 +20,9 @@ env:
 jobs:
   build:
     runs-on: windows-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write   # only used by the tag-only step that creates a DRAFT release
     steps:
       - uses: actions/checkout@v4
 
@@ -43,33 +46,78 @@ jobs:
           $v = python -c "from tekpad import APP_VERSION; print(APP_VERSION)"
           if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag $env:GITHUB_REF_NAME does not match APP_VERSION v$v" }
 
-      - name: Tests (reading, saving, colours, Markdown, toolbar, overflow, large text, GUI)
+      - name: Tests (reading, saving, colours, Markdown, toolbar, overflow, large text, GUI, one running window)
+        timeout-minutes: 15
         shell: pwsh
-        run: python -m pytest tests -q
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python -m pytest tests -v -rA
 
       - name: Build TekPad
-        if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
           python -m PyInstaller --noconfirm --clean tekpad.spec
           if (-not (Test-Path dist/TekPad/TekPad.exe)) { throw "exe missing" }
+          foreach ($f in @("LICENSE", "NOTICE", "README.md", "CHANGELOG.md")) { Copy-Item -Force $f dist/TekPad/$f }
 
-      - name: Smoke test and SHA-256
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Smoke test of the built app
         shell: pwsh
         run: |
           Start-Process -FilePath dist/TekPad/TekPad.exe -ArgumentList @("--diagnose", "diagnose.json") -Wait
           Get-Content diagnose.json
-          $hash = (Get-FileHash -Algorithm SHA256 dist/TekPad/TekPad.exe).Hash.ToLower()
-          "$hash  TekPad.exe" | Out-File -Encoding ascii -NoNewline dist/TekPad/TekPad.exe.sha256
-          Write-Host "SHA-256: $hash"
-          Write-Host ("Size: {0:N1} MB" -f ((Get-Item dist/TekPad/TekPad.exe).Length / 1MB))
+          if (Test-Path dist/TekPad/_internal/PySide6/Qt6Network.dll) { Write-Host "Qt6Network.dll bundled (local named pipes)" } else { throw "Qt6Network.dll missing: one-window opening needs it" }
 
-      # Kept as a build artifact (downloadable from the run page), NOT attached to the release.
+      - name: One running window, in the built exe
+        timeout-minutes: 5
+        shell: pwsh
+        run: |
+          $env:TEKPAD_CONFIG = "$PWD\ci-cfg\config.json"
+          $env:TEKPAD_LEGACY_CONFIG = ""
+          $env:TEKPAD_INSTANCE = "TekPad-ci-$PID"
+          Set-Content -Encoding ascii a.txt "first"
+          Set-Content -Encoding ascii b.txt "second"
+          $first = Start-Process -FilePath dist/TekPad/TekPad.exe -ArgumentList @("`"$PWD\a.txt`"") -PassThru
+          Start-Sleep -Seconds 8
+          if ($first.HasExited) { throw "first TekPad exited early" }
+          $second = Start-Process -FilePath dist/TekPad/TekPad.exe -ArgumentList @("`"$PWD\b.txt`"") -PassThru
+          if (-not $second.WaitForExit(30000)) { Stop-Process -Id $second.Id -Force; Stop-Process -Id $first.Id -Force; throw "second TekPad did not hand its file over and exit" }
+          Write-Host "second exit code: $($second.ExitCode)"
+          if ($first.HasExited) { throw "first TekPad closed" }
+          Stop-Process -Id $first.Id -Force
+          Remove-Item Env:TEKPAD_CONFIG, Env:TEKPAD_LEGACY_CONFIG, Env:TEKPAD_INSTANCE
+
+      - name: Installer (Inno Setup)
+        shell: pwsh
+        run: |
+          $v = python -c "from tekpad import APP_VERSION; print(APP_VERSION)"
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+          & $iscc "/DAppVersion=$v" packaging\tekpad.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      - name: Portable zip and checksums
+        shell: pwsh
+        run: |
+          $v = python -c "from tekpad import APP_VERSION; print(APP_VERSION)"
+          New-Item -ItemType Directory -Force release | Out-Null
+          Compress-Archive -Path dist\TekPad -DestinationPath "release\TekPad-$v-win64-portable.zip" -Force
+          Push-Location release
+          Get-ChildItem *.exe, *.zip | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_ -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content SHA256SUMS.txt -Encoding ascii
+          Get-Content SHA256SUMS.txt
+          Get-ChildItem | ForEach-Object { "{0}  {1:N0} bytes" -f $_.Name, $_.Length }
+          Pop-Location
+
       - uses: actions/upload-artifact@v4
-        if: startsWith(github.ref, 'refs/tags/v')
         with:
           name: TekPad-windows
-          path: |
-            dist/TekPad/TekPad.exe
-            dist/TekPad/TekPad.exe.sha256
+          path: release/*
+
+      - name: Draft GitHub release (tags only; published by hand after review)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $existing = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -eq 0) { throw "A release for $env:GITHUB_REF_NAME already exists; not touching it." }
+          gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --draft --verify-tag --title "TekPad $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "Draft. Release notes are written by hand before publishing." release/*.exe release/*.zip release/SHA256SUMS.txt

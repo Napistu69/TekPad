@@ -36,8 +36,11 @@ a = Analysis(
     hiddenimports=collect_submodules("pygments.lexers") + collect_submodules("mistune") + collect_submodules("tekpad"),
     excludes=["tkinter", "numpy", "scipy", "pandas", "matplotlib", "PyQt5", "PyQt6", "PySide2",
               "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.Qt3DCore", "PySide6.QtQuick3D",
-              "PySide6.QtMultimedia", "PySide6.QtPdf", "PySide6.QtNetwork", "IPython", "pytest", "pydoc", "test",
+              "PySide6.QtMultimedia", "PySide6.QtPdf", "IPython", "pytest", "pydoc", "test",
               "lib2to3",
+              # PySide6.QtNetwork is kept on purpose: Qt's local sockets (named pipes on Windows) let a second
+              # start hand its files to the TekPad window already open. TekPad never opens a network connection
+              # with it; the optional update check uses Python's own urllib.
               # Pillow arrives with cairosvg (only for drawing the icon) and Pygments' optional picture output;
               # TekPad uses neither, and it is not in NOTICE.
               "PIL", "cairosvg", "cairocffi"],

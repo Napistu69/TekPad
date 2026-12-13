@@ -491,7 +491,7 @@ class HonestyTests(unittest.TestCase):
         self.assertEqual(APP_NAME, "TekPad")
 
     def test_project_links(self):
-        self.assertEqual(URL_GITHUB, "https://github.com/Napistu69/TekTribe-Text-Viewer")
+        self.assertEqual(URL_GITHUB, "https://github.com/Napistu69/TekPad")
         self.assertEqual(URL_OVERSEER, "https://overseer.ae")
 
     def test_version_is_in_one_place_and_everywhere(self):
@@ -512,29 +512,33 @@ class HonestyTests(unittest.TestCase):
             self.assertIn('"' + name + '"', script, name)
         self.assertIn("C:\\TekTribe", script)               # the refusal to build inside protected folders
 
-    def test_release_workflow_never_replaces_release_files_or_notes(self):
-        """A tag must only build and test. Uploading or rewriting a GitHub release (and its notes)
-        from Actions was the Oracle Viewer lesson: the PC-tested exe and the handwritten notes
-        must not be overwritten."""
+    def test_release_workflow_only_ever_makes_a_draft_release(self):
+        """Since 0.3.1 a tag may create a DRAFT release (published by hand after the PC check). It must never
+        publish, and never edit or overwrite a release that already exists (the Oracle Viewer lesson)."""
         forbidden = (
             "action-gh-release",
             "upload-release-asset",
             "softprops/action-gh-release",
             "ncipollo/release-action",
-            "gh release",
-            "contents: write",
-            "clobber",
+            "gh release edit",
+            "gh release upload",
+            "gh release delete",
+            "--clobber",
+            "clobber:",
         )
         wf = os.path.join(ROOT, ".github", "workflows")
         for name in os.listdir(wf):
             with open(os.path.join(wf, name), encoding="utf-8") as fh:
                 raw = fh.read()
-            # Comment-only lines may name the forbidden tools as "do not use these".
             text = "\n".join(ln for ln in raw.splitlines() if not ln.lstrip().startswith("#"))
             low = text.lower()
             for needle in forbidden:
                 self.assertNotIn(needle.lower(), low, f"{name} mentions {needle}")
-            self.assertIn("contents: read", raw.lower(), name)
+            for ln in low.splitlines():
+                if "gh release create" in ln:
+                    self.assertIn("--draft", ln, "a release made by Actions must be a draft")
+            if "gh release create" in low:
+                self.assertIn("already exists; not touching it", low)
 
     def test_diagnose_proves_the_markdown_renderer_is_present(self):
         """The packaged exe is checked with --diagnose; it must show the Markdown parser really ran."""
@@ -581,8 +585,11 @@ class HonestyTests(unittest.TestCase):
     def test_windows_build_leaves_out_what_tekpad_does_not_use(self):
         with open(os.path.join(ROOT, "tekpad.spec"), encoding="utf-8") as fh:
             spec = fh.read()
-        for name in ('"tkinter"', '"PIL"', '"PySide6.QtNetwork"', '"opengl32sw.dll"'):
+        for name in ('"tkinter"', '"PIL"', '"opengl32sw.dll"'):
             self.assertIn(name, spec)
+        # Since 0.3.1 Qt's local sockets (named pipes) need QtNetwork, so it must be bundled.
+        excludes = spec[spec.index("excludes=["):spec.index("noarchive")]
+        self.assertNotIn('"PySide6.QtNetwork"', excludes)
 
     def test_requirements_are_open_source_and_pinned(self):
         with open(os.path.join(ROOT, "requirements.txt"), encoding="utf-8") as fh:

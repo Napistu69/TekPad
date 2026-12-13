@@ -26,6 +26,7 @@ class Settings:
     line_numbers: bool = True
     restore_session: bool = True     # reopen last time's tabs on start
     watch_files: bool = True         # offer a reload when an open file changes on disk
+    single_window: bool = True       # a file opened from Explorer goes to the TekPad window already open
     syntax_limit_mb: int = 5
     last_folder: str = ""            # folder of the last Open dialog
     recent_files: list = field(default_factory=list)   # up to RECENT_MAX paths, newest first
@@ -71,7 +72,7 @@ class Settings:
         d.recent_files = _clean_paths(raw.get("recent_files"), RECENT_MAX)
         d.session_tabs = _clean_paths(raw.get("session_tabs"), SESSION_MAX)
         d.session_active = text("session_active")
-        for key in ("word_wrap", "line_numbers", "restore_session", "watch_files",
+        for key in ("word_wrap", "line_numbers", "restore_session", "watch_files", "single_window",
                     "remember_window", "window_zoomed", "check_updates_on_startup"):
             setattr(d, key, flag(key))
         geo = raw.get("window_geometry")

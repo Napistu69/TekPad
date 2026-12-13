@@ -1,6 +1,6 @@
 # TekPad
 
-**Version 0.3.0** · MIT licence · Windows · formerly **TekTribe Text Viewer**
+**Version 0.3.1** · MIT licence · Windows · formerly **TekTribe Text Viewer**
 
 TekPad is a free notepad for Windows. It opens any text file in its own tab, colours code, shows Markdown as a
 proper page, and lets you edit and save. It never goes online unless you ask it to check for updates, and a file
@@ -9,8 +9,8 @@ only changes when you press Save.
 ![TekPad, wide window](docs/shots/wide.png)
 
 > **New name, same app.** Until 0.2.0 this was *TekTribe Text Viewer*. In 0.3.0 it moved to the new TekTribe glass
-> look and got the short Tek-name **TekPad**. The GitHub repository keeps its old name for now
-> (`Napistu69/TekTribe-Text-Viewer`), so old links still work.
+> look and got the short Tek-name **TekPad**. The GitHub repository is now
+> `Napistu69/TekPad`; old `TekTribe-Text-Viewer` links redirect there.
 
 ## What it does
 - **Tabs.** Open as many files as you like. Click a tab, use `Ctrl+Tab`, or the **▾** at the end of the tabs to list them all.
@@ -36,9 +36,15 @@ only changes when you press Save.
 | ![Narrow window](docs/shots/narrow.png) | ![Overflow menu](docs/shots/overflow-menu.png) |
 
 ## Install
-**Windows:** download `TekPad-0.3.0-win64.zip` from the
-[Releases page](https://github.com/Napistu69/TekTribe-Text-Viewer/releases), unzip it anywhere, and double-click
-`TekPad.exe` inside the folder. There is no installer. The exe isn't code-signed, so Windows SmartScreen may say
+**Windows, installer:** download `TekPad-0.3.1-win64-setup.exe` from the
+[Releases page](https://github.com/Napistu69/TekPad/releases) and run it. It installs for your user only (no admin
+rights) and a newer version installs over the old one, keeping your shortcuts. A desktop shortcut and adding TekPad
+to the *Open with* menu for text files are optional and unticked.
+
+**Windows, portable:** download `TekPad-0.3.1-win64-portable.zip`, unzip it anywhere, and double-click `TekPad.exe`
+inside the folder.
+
+`SHA256SUMS.txt` lists the checksums of both files. The exe isn't code-signed, so Windows SmartScreen may say
 "unknown publisher": choose *More info*, then *Run anyway*.
 
 **Or run it from the source** (Python 3.12 or newer from python.org):
@@ -49,7 +55,9 @@ python app.py
 ```
 
 ## Use it
-1. **Open files** with `Ctrl+O`, the Open button, drag and drop, or *Open with* in Windows.
+1. **Open files** with `Ctrl+O`, the Open button, drag and drop, or *Open with* in Windows. If TekPad is already
+   open, a file you open from Explorer goes into that window as a new tab (or switches to its tab if it is already
+   open). Turn this off in Settings → Files → *Open files in the running window* to get a separate window each time.
 2. **Pick a view** with the Plain / Syntax / Rendered switch under the toolbar. `Ctrl+Shift+H` flips Plain and Syntax,
    `Ctrl+Shift+R` goes in and out of Rendered.
 3. **Edit**, then **Save** (`Ctrl+S`). **Save all** is `Ctrl+Shift+S` and **Save as** is `Ctrl+Alt+S`, the same as
@@ -138,4 +146,4 @@ tekpad.spec               PyInstaller: one folder, windowed, no UPX
 - **Syntax colours:** [Pygments](https://pygments.org), BSD 2-Clause licence.
 - The full licence texts are in the [NOTICE](NOTICE) file, which also goes next to the exe in a release.
 
-MIT licensed. Built for the TekTribe. [GitHub](https://github.com/Napistu69/TekTribe-Text-Viewer) · [overseer.ae](https://overseer.ae)
+MIT licensed. Built for the TekTribe. [GitHub](https://github.com/Napistu69/TekPad) · [overseer.ae](https://overseer.ae)
