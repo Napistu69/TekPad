@@ -4,7 +4,7 @@ Formerly "TekTribe Text Viewer" (0.1.0 and 0.2.0). The GitHub repository is now 
 
 APP_NAME = "TekPad"
 APP_FORMER_NAME = "TekTribe Text Viewer"
-APP_VERSION = "0.3.1"
+APP_VERSION = "0.3.2"
 APP_USER_MODEL_ID = "TekTribe.TekPad"     # Windows taskbar identity
 APP_COPYRIGHT = "Copyright (c) 2026 TekTribe / Napištu"
 APP_LICENSE = "MIT"

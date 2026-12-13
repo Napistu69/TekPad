@@ -2,6 +2,15 @@
 
 All notable changes to TekPad (called TekTribe Text Viewer up to 0.2.0). Versions follow [semantic versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-13
+
+### Fixed
+- **A setting changed in one window is no longer undone by another window.** When "Open files in the running
+  window" was off, two TekPad windows could be open, and each kept the settings it read when it started. If you
+  turned the option back on in one window, closing the other window wrote its old "off" back, so the next file
+  opened in a window of its own again. A window now writes only the settings it changed itself and keeps the
+  rest as they are in the settings file.
+
 ## [0.3.1] - 2026-12-13
 
 ### Added

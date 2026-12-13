@@ -81,10 +81,34 @@ class Settings:
 
     @classmethod
     def load(cls) -> "Settings":
-        return cls.from_dict(config.load().get("settings"))
+        s = cls.from_dict(config.load().get("settings"))
+        s._mark_saved()
+        return s
+
+    def _mark_saved(self) -> None:
+        """Remember the settings as they were last loaded or written by this window."""
+        object.__setattr__(self, "_saved", self.to_dict())
 
     def save(self) -> None:
-        config.update(settings=self.to_dict())
+        """Write the settings. When two TekPad windows are open (the one-window option turned off), a window
+        keeps the settings it read when it started. So only the values this window itself changed are written;
+        every other value is taken from the file as it is now. Without this, closing an older window could undo
+        a change made in another window, for example turning "Open files in the running window" back on."""
+        mine = self.to_dict()
+        saved = getattr(self, "_saved", None)
+        on_disk = config.load().get("settings")
+        if saved is None or not isinstance(on_disk, dict):
+            merged = mine
+        else:
+            merged = Settings.from_dict(on_disk).to_dict()
+            for key, value in mine.items():
+                if key not in saved or saved[key] != value:
+                    merged[key] = value
+        config.update(settings=merged)
+        for key, value in merged.items():
+            setattr(self, key, value)
+        self._mark_saved()
+
 
     def remember_file(self, path: str) -> None:
         """Put `path` at the front of the recent list (no duplicates, at most RECENT_MAX)."""
