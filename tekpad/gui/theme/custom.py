@@ -10,7 +10,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from .colour import (clean_hex, contrast, css_rgba, best_on, doctrine_warning, luminance, mix, nudge_to_contrast)
-from .palette import COLOUR_KEYS, COLOUR_ROWS, DEFAULT_THEME, THEMES, Theme
+from .palette import COLOUR_KEYS, COLOUR_ROWS, DEFAULT_THEME, LEGACY_THEME_KEYS, THEMES, Theme
 
 TEXT_MIN = 4.5       # normal text on panels
 DIM_MIN = 3.5        # secondary text
@@ -43,6 +43,7 @@ def contrast_issues(t: Theme) -> list[str]:
 
 def build_theme(key: str = DEFAULT_THEME, overrides: dict | None = None) -> tuple[Theme, list[str]]:
     """Returns (theme, notes). Notes are plain-language warnings or adjustments to show next to the colour fields."""
+    key = LEGACY_THEME_KEYS.get(key, key)
     t = THEMES.get(key, THEMES[DEFAULT_THEME])
     ov = {k: clean_hex((overrides or {}).get(k, "")) for k in COLOUR_KEYS}
     notes: list[str] = []
@@ -78,7 +79,7 @@ def build_theme(key: str = DEFAULT_THEME, overrides: dict | None = None) -> tupl
     if ov["accent"]:
         a = ov["accent"]
         kw.update(accent=a, accent_hover=mix(a, "#FFFFFF", 0.18), accent_press=mix(a, "#000000", 0.18),
-                  accent_soft=css_rgba(a, 0.17), accent_text=best_on(a), ok=a, select_bg=css_rgba(a, 0.18),
+                  accent_soft=css_rgba(a, 0.17), accent_text=best_on(a), accent_fg=a, ok=a, select_bg=css_rgba(a, 0.18),
                   border_hot=css_rgba(mix(a, "#FFFFFF", 0.12), 0.55), border=css_rgba(mix(a, "#FFFFFF", 0.3), 0.13))
     if ov["action"]:
         g = ov["action"]
@@ -94,7 +95,7 @@ def build_theme(key: str = DEFAULT_THEME, overrides: dict | None = None) -> tupl
         a2 = nudge_to_contrast(out.accent, panel, ACCENT_MIN)
         notes.append(f"Accent colour: lightened from {out.accent} to {a2} so it shows up on the panels.")
         out = replace(out, accent=a2, accent_hover=mix(a2, "#FFFFFF", 0.18), accent_press=mix(a2, "#000000", 0.18),
-                      accent_text=best_on(a2), accent_soft=css_rgba(a2, 0.17))
+                      accent_text=best_on(a2), accent_soft=css_rgba(a2, 0.17), accent_fg=a2)
 
     # text: the user's choice, else the theme's, nudged until it is readable
     wanted = ov["text"] or out.text

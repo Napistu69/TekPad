@@ -1,6 +1,6 @@
 # TekPad
 
-**Version 0.3.2** · MIT licence · Windows · formerly **TekTribe Text Viewer**
+**Version 0.3.1** · MIT licence · Windows · formerly **TekTribe Text Viewer**
 
 TekPad is a free notepad for Windows. It opens any text file in its own tab, colours code, shows Markdown as a
 proper page, and lets you edit and save. It never goes online unless you ask it to check for updates, and a file
@@ -36,12 +36,12 @@ only changes when you press Save.
 | ![Narrow window](docs/shots/narrow.png) | ![Overflow menu](docs/shots/overflow-menu.png) |
 
 ## Install
-**Windows, installer:** download `TekPad-0.3.2-win64-setup.exe` from the
+**Windows, installer:** download `TekPad-0.3.1-win64-setup.exe` from the
 [Releases page](https://github.com/Napistu69/TekPad/releases) and run it. It installs for your user only (no admin
 rights) and a newer version installs over the old one, keeping your shortcuts. A desktop shortcut and adding TekPad
 to the *Open with* menu for text files are optional and unticked.
 
-**Windows, portable:** download `TekPad-0.3.2-win64-portable.zip`, unzip it anywhere, and double-click `TekPad.exe`
+**Windows, portable:** download `TekPad-0.3.1-win64-portable.zip`, unzip it anywhere, and double-click `TekPad.exe`
 inside the folder.
 
 `SHA256SUMS.txt` lists the checksums of both files. The exe isn't code-signed, so Windows SmartScreen may say
@@ -84,7 +84,7 @@ browser only when you click it (and only for `http://` and `https://`).
 ## Settings and the look
 Settings has four parts: **General** (what files open in, the text font, wrap, line numbers), **Files** (reopen tabs,
 change notices, colour size limit, remember the window, clear recent files), **Appearance** (the TekTribe glass themes,
-starting with TekTribe Ember, plus text size, interface scale and your own colours) and **Updates**.
+starting with Ember, plus text size, interface scale and your own colours) and **Updates**.
 
 | Settings | About |
 |---|---|
@@ -96,7 +96,7 @@ Everything at the biggest text size (28 pt) and interface scale (200%):
 
 **Your old settings:** TekPad keeps its settings in `%APPDATA%\TekTribe\TekPad`. The first time it starts it reads
 your Text Viewer settings once (recent files, last tabs, view choices) and never changes the old file. The old colour
-theme isn't carried over; TekPad starts in TekTribe Ember, and you can pick another look in Settings → Appearance.
+theme isn't carried over; TekPad starts in Ember, and you can pick another look in Settings → Appearance.
 
 ## Updates and privacy
 TekPad has no telemetry and no account. It only goes online when you press **Check for updates** (in About or

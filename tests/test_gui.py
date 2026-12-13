@@ -60,7 +60,7 @@ def test_launches_offscreen_with_the_tekpad_name(make_window):
     win = make_window()
     assert win.isVisible()
     assert "TekPad" in win.windowTitle()
-    assert win.version == APP_VERSION == "0.3.2"
+    assert win.version == APP_VERSION == "0.3.1"
     assert win.page.stack.currentWidget() is win.page.empty
 
 

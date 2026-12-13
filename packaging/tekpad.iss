@@ -1,8 +1,8 @@
 ; Inno Setup script for TekPad. Per-user install: no admin rights, everything under HKCU, clean uninstall.
 ; Newer versions install over older ones in place (same AppId), so Start-menu and desktop shortcuts keep working.
-;   iscc /DAppVersion=0.3.2 packaging\tekpad.iss
+;   iscc /DAppVersion=0.3.1 packaging\tekpad.iss
 #ifndef AppVersion
-  #define AppVersion "0.3.2"
+  #define AppVersion "0.3.1"
 #endif
 #define AppName "TekPad"
 #define AppExe "TekPad.exe"

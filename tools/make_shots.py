@@ -1,4 +1,4 @@
-"""Make the README screenshots in docs/shots/ (TekTribe Ember theme), offscreen. Developer tool.
+"""Make the README screenshots in docs/shots/ (Ember theme), offscreen. Developer tool.
 
     QT_QPA_PLATFORM=offscreen python tools/make_shots.py
 Uses a throwaway settings folder, so your own settings are never read or changed.
@@ -33,7 +33,7 @@ def window(width, height, font_size=10, ui_scale=100, paths=()):
     from tekpad.gui.theme import Appearance, ThemeManager, set_manager
     from tekpad.gui.window import TekPadWindow
     from tekpad.settings import Settings
-    set_manager(ThemeManager(Appearance(theme="tektribe", font_size=font_size, ui_scale=ui_scale),
+    set_manager(ThemeManager(Appearance(theme="ember", font_size=font_size, ui_scale=ui_scale),
                              os.path.join(TMP, "appearance.json")))
     s = Settings()
     s.watch_files = False

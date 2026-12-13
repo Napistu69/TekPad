@@ -436,7 +436,7 @@ class PreviewCard(QWidget):
         p.setFont(mgr().ui_font(0.78, 700))
         p.setBrush(css_color(th.accent_soft, 1.4))
         p.drawRoundedRect(QRectF(x, yy, 86 * k, 20 * k), 10 * k, 10 * k)
-        p.setPen(QColor(th.accent))
+        p.setPen(QColor(th.accent_fg))
         p.drawText(QRectF(x, yy, 86 * k, 20 * k), Qt.AlignCenter, self.text.chip)
         bx = card.right() - 14 * k - 104 * k
         g = QColor(th.action)

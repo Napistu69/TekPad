@@ -2,15 +2,6 @@
 
 All notable changes to TekPad (called TekTribe Text Viewer up to 0.2.0). Versions follow [semantic versioning](https://semver.org/).
 
-## [0.3.2] - 2026-12-13
-
-### Fixed
-- **A setting changed in one window is no longer undone by another window.** When "Open files in the running
-  window" was off, two TekPad windows could be open, and each kept the settings it read when it started. If you
-  turned the option back on in one window, closing the other window wrote its old "off" back, so the next file
-  opened in a window of its own again. A window now writes only the settings it changed itself and keeps the
-  rest as they are in the settings file.
-
 ## [0.3.1] - 2026-12-13
 
 ### Added
@@ -24,9 +15,20 @@ All notable changes to TekPad (called TekTribe Text Viewer up to 0.2.0). Version
   needs no admin rights, and a newer version installs over the old one without breaking shortcuts. Adding TekPad to
   the *Open with* menu and a desktop shortcut are optional and unticked. Uninstalling removes what it installed.
   Both downloads come with `SHA256SUMS.txt`.
+- **Jungle** theme in Settings → Appearance: white text (#FFFFFF), deep green accent (#005500), bright green
+  background (#00AA00) and spring-green buttons (#00FF7F), as deep forest-green glass.
+
+### Fixed
+- **A setting changed in one window is no longer undone by another window.** When "Open files in the running
+  window" was off, two TekPad windows could be open, and each kept the settings it read when it started. If you
+  turned the option back on in one window, closing the other window wrote its old "off" back, so the next file
+  opened in a window of its own again. A window now writes only the settings it changed itself and keeps the
+  rest as they are in the settings file.
 
 ### Changed
 - The GitHub and update-check links now point at `Napistu69/TekPad` (the repository's new name).
+- The default theme is now named simply **Ember** (it was "TekTribe Ember"). Saved settings that still say
+  "TekTribe Ember" keep working and show Ember.
 - The release build now includes Qt's local-connection library (Qt Network), used only for the named pipe between
   two TekPad windows. It makes no network connections.
 
