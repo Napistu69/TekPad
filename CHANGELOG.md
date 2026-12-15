@@ -2,6 +2,11 @@
 
 All notable changes to TekPad (called TekTribe Text Viewer up to 0.2.0). Versions follow [semantic versioning](https://semver.org/).
 
+## [0.3.2] - 2026-12-15
+
+### Changed
+- Jungle theme accent changed to #55FF00 (was #005500); other Jungle colours unchanged.
+
 ## [0.3.1] - 2026-12-13
 
 ### Added
