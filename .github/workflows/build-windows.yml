@@ -119,5 +119,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           $existing = gh release view $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY 2>$null
-          if ($LASTEXITCODE -eq 0) { throw "A release for $env:GITHUB_REF_NAME already exists; not touching it." }
+          if ($LASTEXITCODE -eq 0) {
+            # Releases are published by hand after the PC check. Never overwrite one and never fail because of it.
+            Write-Host "::notice::Release $env:GITHUB_REF_NAME already exists, so nothing was uploaded. The files stay on this run's artifact page."
+            exit 0
+          }
           gh release create $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --draft --verify-tag --title "TekPad $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "Draft. Release notes are written by hand before publishing." release/*.exe release/*.zip release/SHA256SUMS.txt

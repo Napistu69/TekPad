@@ -538,7 +538,10 @@ class HonestyTests(unittest.TestCase):
                 if "gh release create" in ln:
                     self.assertIn("--draft", ln, "a release made by Actions must be a draft")
             if "gh release create" in low:
-                self.assertIn("already exists; not touching it", low)
+                # An existing release is left alone, and the run still passes (skips quietly, Dec 17, 2026 audit).
+                self.assertIn("already exists, so nothing was uploaded", low)
+                self.assertIn("exit 0", low)
+                self.assertNotIn("already exists; not touching it", low)
 
     def test_diagnose_proves_the_markdown_renderer_is_present(self):
         """The packaged exe is checked with --diagnose; it must show the Markdown parser really ran."""
