@@ -2,6 +2,11 @@
 
 All notable changes to TekPad (called TekTribe Text Viewer up to 0.2.0). Versions follow [semantic versioning](https://semver.org/).
 
+## [0.3.3] - 2026-12-24
+- Settings → Appearance: clicking a built-in theme preset now clears saved custom colour overrides so the chosen theme takes effect immediately.
+- Jungle theme: unified the split title bar and About heading to spring-green "Tek" + white "Pad" to match the rest of the TekTribe suite.
+- CI: upgraded GitHub Actions workflow steps off deprecated Node.js 20 majors.
+
 ## [0.3.2] - 2026-12-15
 
 ### Changed
