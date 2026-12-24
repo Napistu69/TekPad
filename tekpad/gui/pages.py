@@ -24,11 +24,18 @@ from .theme.widgets import (AppMark, FitCombo, ElidedLabel, GlassCombo, GlassPan
                             ibutton, label)
 
 VIEWS = [("plain", "Plain"), ("syntax", "Syntax"), ("rendered", "Rendered")]
-TITLE_ROLES = ("action", "danger")          # "Tek" in the theme's gold button colour, "Pad" in its ember red
+TITLE_ROLES = ("action", "danger")          # Ember: "Tek" in the theme's gold button colour, "Pad" in its ember red
+THEME_TITLE_ROLES = {"jungle": ("action", "text")}   # Jungle: "Tek" in spring green #00FF7F, "Pad" in white
+
+
+def title_roles() -> tuple[str, str]:
+    """The two colours of the split title for the current theme."""
+    return THEME_TITLE_ROLES.get(manager().appearance.theme, TITLE_ROLES)
 
 
 def title_widget(role: str | None = None) -> SplitTitle:
-    t = SplitTitle("Tek", "Pad", first_role=TITLE_ROLES[0], second_role=TITLE_ROLES[1])
+    first_role, second_role = title_roles()
+    t = SplitTitle("Tek", "Pad", first_role=first_role, second_role=second_role)
     if role:
         t.setProperty("role", role)
     return t

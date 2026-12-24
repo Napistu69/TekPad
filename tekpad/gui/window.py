@@ -19,7 +19,7 @@ from ..reader import UTF8
 from ..settings import MARKDOWN_VIEW_CHOICES, SYNTAX_LIMIT_CHOICES, ZOOM_MAX, ZOOM_MIN, Settings
 from . import settings_pages
 from .document import PLAIN, READY, RENDERED, SYNTAX, Doc, path_key
-from .pages import TITLE_ROLES, AboutPage, EditorPage, TabClose
+from .pages import TITLE_ROLES, AboutPage, EditorPage, TabClose, title_roles
 from .quickbar import Tool
 from .theme.manager import css_color, manager
 from .theme.settings_kit import PreviewText
@@ -110,7 +110,7 @@ class TekPadWindow(GlassShell):
     def on_built(self):
         tb = getattr(self, "titlebar", None)
         if tb is not None and hasattr(tb.title, "first_role"):
-            tb.title.first_role, tb.title.second_role = TITLE_ROLES
+            tb.title.first_role, tb.title.second_role = title_roles()
             tb.title._refresh()
         col = QColor(manager().theme.text)
         for key, (icon, _a) in self._tool_icons.items():

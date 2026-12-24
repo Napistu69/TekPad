@@ -24,9 +24,9 @@ jobs:
     permissions:
       contents: write   # only used by the tag-only step that creates a DRAFT release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -107,7 +107,7 @@ jobs:
           Get-ChildItem | ForEach-Object { "{0}  {1:N0} bytes" -f $_.Name, $_.Length }
           Pop-Location
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: TekPad-windows
           path: release/*
